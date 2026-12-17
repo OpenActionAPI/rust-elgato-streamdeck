@@ -463,9 +463,9 @@ impl StreamDeck {
             return Err(StreamDeckError::UnsupportedOperation);
         }
 
-        let mut buf = vec![0x02, 0x0B, red, green, blue, 0x02];
+        let mut buf = vec![0x02, 0x0B, red, green, blue];
 
-        buf.extend(vec![0u8; 1018]);
+        buf.extend(vec![0u8; 1019]);
 
         write_data(&self.device, buf.as_slice())?;
 
