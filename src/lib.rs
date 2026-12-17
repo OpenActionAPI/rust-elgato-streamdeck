@@ -277,7 +277,8 @@ impl StreamDeck {
     ///
     /// Values close to 100 need the pedal to be pressed all the way down, which takes a lot of force.
     ///
-    /// The left pedal goes back to its default on its first press after being plugged in, so this needs to be called again after that.
+    /// The device doesn't reliably keep this value when unplugged. Pedals go back to their default of about 20, and a value set after
+    /// plugging in may be lost on a pedal's first press, so it might need to be set again after that.
     ///
     /// Returns [StreamDeckError::UnsupportedOperation] for all other devices
     pub fn set_pedal_sensitivity(&self, percent: u8) -> Result<(), StreamDeckError> {
