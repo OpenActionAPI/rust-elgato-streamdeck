@@ -271,6 +271,52 @@ impl StreamDeck {
         }
     }
 
+    /// Sets how much pressure the pedals on the Stream Deck Pedal need to register a press, value range is 0 - 100.
+    /// Lower values react to a lighter press, higher values need a firmer one. Applies to all three pedals,
+    /// use [set_single_pedal_sensitivity](Self::set_single_pedal_sensitivity) to change only one of them.
+    ///
+    /// Values close to 100 need the pedal to be pressed all the way down, which takes a lot of force.
+    ///
+    /// The left pedal goes back to its default on its first press after being plugged in, so this needs to be called again after that.
+    ///
+    /// Returns [StreamDeckError::UnsupportedOperation] for all other devices
+    pub fn set_pedal_sensitivity(&self, percent: u8) -> Result<(), StreamDeckError> {
+        // 0x03 selects all pedals
+        self.send_pedal_sensitivity(0x03, percent)
+    }
+
+    /// Sets how much pressure a single pedal on the Stream Deck Pedal needs to register a press, value range is 0 - 100.
+    /// Pedals use the same indices as their button events: 0 is left, 1 is middle, 2 is right.
+    ///
+    /// See [set_pedal_sensitivity](Self::set_pedal_sensitivity) for details
+    pub fn set_single_pedal_sensitivity(&self, pedal: u8, percent: u8) -> Result<(), StreamDeckError> {
+        if self.kind != Kind::Pedal {
+            return Err(StreamDeckError::UnsupportedOperation);
+        }
+
+        if pedal >= self.kind.key_count() {
+            return Err(StreamDeckError::InvalidKeyIndex);
+        }
+
+        // The device counts pedals from right to left here, unlike in its button reports
+        self.send_pedal_sensitivity(self.kind.key_count() - 1 - pedal, percent)
+    }
+
+    /// Selector must be 0x00 - 0x03, the device behaves unpredictably with other values
+    fn send_pedal_sensitivity(&self, selector: u8, percent: u8) -> Result<(), StreamDeckError> {
+        if self.kind != Kind::Pedal {
+            return Err(StreamDeckError::UnsupportedOperation);
+        }
+
+        let mut buf = vec![0x02, 0x0A, selector, percent.clamp(0, 100)];
+
+        buf.extend(vec![0u8; 1020]);
+
+        write_data(&self.device, buf.as_slice())?;
+
+        Ok(())
+    }
+
     fn send_image(&self, key: u8, image_data: &[u8]) -> Result<(), StreamDeckError> {
         if key >= self.kind.key_count() {
             return Err(StreamDeckError::InvalidKeyIndex);
