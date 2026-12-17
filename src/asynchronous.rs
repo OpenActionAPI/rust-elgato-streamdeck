@@ -116,6 +116,30 @@ impl AsyncStreamDeck {
         block_in_place(move || device.set_brightness(percent))
     }
 
+    /// Sets how much pressure the pedals on the Stream Deck Pedal need to register a press, value range is 0 - 100.
+    /// Lower values react to a lighter press, higher values need a firmer one. Applies to all three pedals,
+    /// use [set_single_pedal_sensitivity](Self::set_single_pedal_sensitivity) to change only one of them.
+    ///
+    /// Values close to 100 need the pedal to be pressed all the way down, which takes a lot of force.
+    ///
+    /// The device doesn't reliably keep this value when unplugged, pedals go back to their default of about 20.
+    /// Each pedal also resets to that default on its first press after being plugged in, so the value needs to be set again after that press.
+    ///
+    /// Returns [StreamDeckError::UnsupportedOperation] for all other devices
+    pub async fn set_pedal_sensitivity(&self, percent: u8) -> Result<(), StreamDeckError> {
+        let device = self.device.lock().await;
+        block_in_place(move || device.set_pedal_sensitivity(percent))
+    }
+
+    /// Sets how much pressure a single pedal on the Stream Deck Pedal needs to register a press, value range is 0 - 100.
+    /// Pedals use the same indices as their button events: 0 is left, 1 is middle, 2 is right.
+    ///
+    /// See [set_pedal_sensitivity](Self::set_pedal_sensitivity) for details
+    pub async fn set_single_pedal_sensitivity(&self, pedal: u8, percent: u8) -> Result<(), StreamDeckError> {
+        let device = self.device.lock().await;
+        block_in_place(move || device.set_single_pedal_sensitivity(pedal, percent))
+    }
+
     /// Writes image data to Stream Deck device, changes must be flushed with `.flush()` before
     /// they will appear on the device!
     pub async fn write_image(&self, key: u8, image_data: &[u8]) -> Result<(), StreamDeckError> {
