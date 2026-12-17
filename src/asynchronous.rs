@@ -172,6 +172,13 @@ impl AsyncStreamDeck {
         block_in_place(move || device.set_touchpoint_color(point, red, green, blue))
     }
 
+    /// Sets the color of the status LED on the Stream Deck Pedal, `(0, 0, 0)` turns it off.
+    /// Returns [StreamDeckError::UnsupportedOperation] for all other devices
+    pub async fn set_pedal_led_color(&self, red: u8, green: u8, blue: u8) -> Result<(), StreamDeckError> {
+        let device = self.device.lock().await;
+        block_in_place(move || device.set_pedal_led_color(red, green, blue))
+    }
+
     /// Flushes the button's image to the device
     pub async fn flush(&self) -> Result<(), StreamDeckError> {
         let device = self.device.lock().await;

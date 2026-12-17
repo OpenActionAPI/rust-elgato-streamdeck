@@ -456,6 +456,22 @@ impl StreamDeck {
         Ok(send_feature_report(&self.device, buf.as_slice())?)
     }
 
+    /// Sets the color of the status LED on the Stream Deck Pedal, `(0, 0, 0)` turns it off.
+    /// Returns [StreamDeckError::UnsupportedOperation] for all other devices
+    pub fn set_pedal_led_color(&self, red: u8, green: u8, blue: u8) -> Result<(), StreamDeckError> {
+        if self.kind != Kind::Pedal {
+            return Err(StreamDeckError::UnsupportedOperation);
+        }
+
+        let mut buf = vec![0x02, 0x0B, red, green, blue, 0x02];
+
+        buf.extend(vec![0u8; 1018]);
+
+        write_data(&self.device, buf.as_slice())?;
+
+        Ok(())
+    }
+
     /// Flushes the button's image to the device
     pub fn flush(&self) -> Result<(), StreamDeckError> {
         if self.image_cache.read()?.is_empty() {
